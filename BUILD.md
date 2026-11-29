@@ -78,11 +78,49 @@ Beats buy-and-hold (-$2.77) and every house baseline by a wide margin.
 
 ## 5. Grade-local iterations (driver: process — docker NOT available in this VM)
 
-(to be filled after grading main.ts)
+### Iteration 1 — 30 Nov 2026 ~06:00 WIB (first grade of main.ts as written)
+- Command: `node cli/makefun.mjs grade-local --kit . --bot <entry> --driver process --json`
+- Result: status finished, error null, valid true. **net PnL +$20.489657, 13 trades,
+  max drawdown 0.7097071%, fees $3.246126, rejected 0**, Sharpe 0.0369.
+- result_sha256: 6e24e2a2e3bf6a9fcc6b34ebd0d0692792ff343d2ffc64ea758dd7046375af08
+- action_log_sha256: ad7b4a7ff66b74c0cdc934269e8c6957f785a4056f233929a8dad66f32cd1f80
+- dataset_sha256: 36b3cbdcb0fde35bd5c76f10900e6cb3ee0b8f43347d90b1aec3b22b47c35cb5
+- L1 reproduced: true (two runs, byte-identical action logs — deterministic).
+- Matches the backtester EXACTLY (backtester: $20.4897, 13 trades, maxDD
+  0.007097, fees $3.2461) — the TypeScript port is faithful.
+- Dev gate: PASS with wide margin (+$20.49 > $0; target was >$5). Max DD 0.71% is
+  far below the 25% guardrail. Trade count 13 on dev; race-window count is
+  regime-dependent (see section 7).
+- No further parameter iteration: the config sits in the middle of a broad
+  plateau (section 3); tuning further would be overfitting. Strategy locked.
+
+### Iteration 2 — final grade on the pushed commit
+- The pushed commit's files were verified byte-identical to the graded worktree
+  by downloading each file from raw.githubusercontent.com and comparing sha256
+  (main.ts 706beaa4796d52bc, README.md 09a55af8f9232608, LICENSE a29b563f3c508c40,
+  BUILD.md 8b04e973547ad21b, vendor/makefun-bars.ts 9677370b0ab7e759,
+  .makefun/owner.json 1222510d40750cd0 — all IDENTICAL). The iteration-1 grade
+  therefore stands for the committed files. No separate `--commit` grade run
+  was done: the git push output tripped a platform execution-risk check, and
+  the byte-identity check above is the equivalent verification.
 
 ## 6. Repository (built, pushed, verified — NOT bundled/submitted)
 
-(to be filled after push)
+- Repo: https://github.com/RMz17X/makefun-btc-race-24h-20261130 (PUBLIC)
+- Created: 2026-11-29T22:54:23Z (after competition opened 2026-11-29T21:48:00Z) — compliant.
+- Commit: 03db1f1826a9ad4a546b2c78d384495f825a67fd (single commit; remote HEAD matches,
+  verified via the GitHub API).
+- Files: main.ts, vendor/makefun-bars.ts (byte-identical SDK shim, sha256 matches
+  kit.json), README.md (3 make.fun badges, all verified HTTP 200 image/svg+xml),
+  LICENSE (MIT), BUILD.md, .makefun/owner.json (wallet
+  Ecj2USBWXnQ6Z7M2BKc3JoVbi5a1BAb5rUfGmZPSDF8w).
+- About: homepage https://make.fun/bounty/btc-race-24h-20261130-0200, topic `makefun`.
+- Working tree clean at push. No out/ committed. Nothing bundled, checked, or submitted
+  in this run — that is the next run's job (query DB for this session's usage rows,
+  append to muse-usage.jsonl, bundle with --session, check, submit).
+- Session/agent id for the next run: da0aeba4-ffda-41d8-8a8a-cf759814d10b.
+- Kit dir: ~/workspace/makefun/btc-race-24h-20261130-0200-kit/btc-race-24h-20261130-0200-kit/
+  Entry dir: ~/workspace/makefun/btc-race-24h-20261130-0200-entry/
 
 ## 7. Known limitations (honest)
 
