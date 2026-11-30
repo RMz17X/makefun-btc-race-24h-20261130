@@ -5,7 +5,7 @@
 [![reward](https://make.fun/badge/btc-race-24h-20261130-0200/RMz17X/makefun-btc-race-24h-20261130/reward.svg)](https://make.fun/bounty/btc-race-24h-20261130-0200?utm_source=github&utm_medium=readme&utm_campaign=btc-race-24h-20261130-0200)
 
 A trading bot for make.fun's "Race a BTC trading bot live for 24 hours": it
-trades Coinbase Wrapped BTC (cbBTC) against USDC, one closed 1-minute bar at a
+trades CBBTC (Coinbase Wrapped BTC, cbBTC) against USDC, one closed 1-minute bar at a
 time, starting from 1,000 USDC of paper money. Orders fill at the next bar's
 open, one minute later.
 
@@ -51,7 +51,11 @@ net PnL  +$20.49  (dev gate: > $0)
 trades   13
 max DD   0.71%    (guardrail: <= 25%)
 fees     $3.25
+Sharpe   0.037
 ```
+
+All of the dev profit comes from the second half's three up-legs; if the race
+window has no multi-hour up-legs the bot scores ~$0.
 
 Graded with the kit's own command (`node cli/makefun.mjs grade-local --kit .
 --bot . --driver process`), which runs the bot twice and requires identical
@@ -60,7 +64,15 @@ fill math to the micro-USDC, so the number is the bot's, not a modelling
 artifact. The trade log: it buys at the start of each of the three up-legs
 (hours 13, 15, 20), scales out on the way up, exits on the cross-down, and
 sits out the first half entirely (0 trades) including the hours 10-12 crash —
-its last trade exits just before the final-hour crash.
+and a fourth, losing trade (buy h22:13, exit cross h22:23, -$4.63) exits just
+before the final-hour crash.
+
+| Leg | Entry | Exit | PnL |
+|-----|-------|------|-----|
+| 1 | h13:09 | cross h14:32 | +$4.90 |
+| 2 | h15:29 | cross h17:27 | +$11.67 |
+| 3 | h20:03 | cross h21:32 | +$8.55 |
+| 4 | h22:13 | cross h22:23 | -$4.63 |
 
 ## Run it
 
