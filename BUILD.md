@@ -125,9 +125,10 @@ Beats buy-and-hold (-$2.77) and every house baseline by a wide margin.
 
 - Repo: https://github.com/RMz17X/makefun-btc-race-24h-20261130 (PUBLIC)
 - Created: 2026-11-29T22:54:23Z (after competition opened 2026-11-29T21:48:00Z) — compliant.
-- Commit: 03db1f1826a9ad4a546b2c78d384495f825a67fd (graded commit). Remote HEAD is
-  e342515acfa18de0e87516f8416780a1ad2525c4, the docs-only follow-up that completed
-  BUILD.md; bot files are byte-identical to the graded commit.
+- Commit: b89f4bb903522550e22abe468a11b870f608d547 (fix commit B1+B2; main.ts as
+  re-graded, see section 8). Earlier: 03db1f1826a9ad4a546b2c78d384495f825a67fd
+  (graded commit), e342515acfa18de0e87516f8416780a1ad2525c4 (docs-only follow-up
+  that completed BUILD.md).
 - Files: main.ts, vendor/makefun-bars.ts (byte-identical SDK shim, sha256 matches
   kit.json), README.md (3 make.fun badges, all verified HTTP 200 image/svg+xml),
   LICENSE (MIT), BUILD.md, .makefun/owner.json (wallet
@@ -157,3 +158,35 @@ Beats buy-and-hold (-$2.77) and every house baseline by a wide margin.
   if the exit is rejected and the EMA gap turns non-negative on the next bar with no
   exit condition holding, the latch clears and the exit is not re-sent (the trend
   turned back up; trail/stop re-trigger on their own if they still hold).
+
+## 8. Council + fix pass (30 Nov 2026)
+
+Council 7 lenses, run 30 Nov ~06:00-06:40 WIB:
+- Correctness: FAIL — 2 BLOCKING (B1 scale-out vs exit race, B2 exit latch + fill confirmation), 4 NITs
+- Fidelity: PASS — 0 BLOCKING, 5 NITs
+- Verification: PASS — 0 BLOCKING, 2 NITs
+- Security & privacy: PASS — 0 BLOCKING, 2 NITs
+- Judge-fit / anti-slop: PASS — 0 BLOCKING, 6 NITs
+- UX/Design: PASS — 0 BLOCKING, 6 NITs
+- Data & facts: PASS — 0 BLOCKING, 4 NITs
+Total: 2 BLOCKING, 28 NITs.
+
+Fix pass (30 Nov ~11:21 WIB, on Ricki's explicit approval to process the entry dir
+after the platform execution-risk check flagged its git hooks):
+- B1: full exit (cross-down / trailing stop / hard stop) evaluated before either
+  scale-out; exit sells the whole remainder (held.qty).
+- B2: exit latch — set on any exit condition, re-sent every bar until its fill
+  confirms; clears when flat or when the EMA gap turns non-negative with no exit
+  condition holding. Fill confirmation — unique client ids via state.clientId()
+  for every scale-out/exit order; fills read at the top of every batch before the
+  no-bar early return; sold flags set only on filled; rejected levels retried.
+- Re-grade (driver process, 2 runs): net PnL +$20.489657, 13 trades, maxDD
+  0.7097071%, fees $3.246126, rejected 0, Sharpe 0.0369 — identical to pre-fix;
+  action_log_sha256 ad7b4a7ff66b74c0cdc934269e8c6957f785a4056f233929a8dad66f32cd1f80
+  (identical); L1 reproduced true. result_sha256 differs (61f00cf9a94a5db6e9c2224fb434b68b7b41a9dc0b66438a5fc98e076bfa9a10)
+  because the local Node is v24.22.1 vs the grader's v26.13.1; the action-log hash
+  is the portable fingerprint.
+- Focused Correctness re-check on the changed exit path: PASS, 0 BLOCKING
+  (3 NITs, non-blocking; NIT-3 documented as a limitation in section 7).
+- Council verdict after fix pass: PASS (0 BLOCKING remaining).
+- Fix commit: b89f4bb903522550e22abe468a11b870f608d547.
